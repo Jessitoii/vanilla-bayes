@@ -1,75 +1,109 @@
-Bayesian Classification Benchmark: Wine Quality Analysis
-========================================================
+# vanilla-bayes
 
-A comparative study of probabilistic classification models—ranging from zero-dependency implementations to ensemble methods—applied to physiochemical wine data. This project implements three variations of Bayes classifiers from scratch to analyze the impact of feature independence assumptions and distribution modeling on predictive performance.
+> From-scratch probabilistic classifiers benchmarked on the Wine Quality dataset — no ML libraries, just NumPy and math.
 
-Project Architecture
---------------------
+![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)
+![NumPy](https://img.shields.io/badge/NumPy-1.24+-013243?style=flat-square&logo=numpy&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-reference_only-F7931E?style=flat-square&logo=scikit-learn&logoColor=white)
+![Kaggle](https://img.shields.io/badge/Dataset-Kaggle-20BEFF?style=flat-square&logo=kaggle&logoColor=white)
 
-The core of this repository focuses on the "from-scratch" implementation of mathematical models using only NumPy for matrix operations.
+Built as a Pattern Recognition course project at **Bursa Uludağ University**, this repo implements three Bayesian classifiers from first principles to empirically validate the impact of feature independence assumptions and distribution modeling on classification performance.
+
+---
+
+## Models
+
+| Model | Distribution | Key Assumption |
+|---|---|---|
+| **Histogram Naive Bayes** | PMF (discrete) | Independence + 20-bin discretization |
+| **Gaussian Naive Bayes** | PDF (continuous) | Independence + normality per feature |
+| **Multivariate Bayes** | Multivariate Gaussian | Covariance-aware, no independence |
+| **Random Forest** *(sklearn reference)* | Ensemble | 200 trees, bagging |
+
+All three custom models are implemented using only **NumPy** — no scikit-learn, no shortcuts.
+
+---
+
+## Results
+
+Evaluated with **Macro F1** to handle severe class imbalance (classes 5 & 6 dominate ~82% of the 1,143-sample dataset).
+
+| Model | Macro F1 |
+|---|---|
+| Gaussian Naive Bayes | 0.2700 |
+| Histogram Naive Bayes | 0.2855 |
+| **Multivariate Bayes** | **0.3566** ← best custom |
+| Random Forest (sklearn) | 0.3957 |
+
+**Key finding:** The jump from Gaussian NB (0.2700) to Multivariate Bayes (0.3566) — a **+32% improvement** — confirms that the independence assumption is invalid for this dataset. Feature correlations are real and modeling them matters.
+
+---
+
+## Project Structure
 
 ```
 vanilla-bayes/
 ├── data/
 │   └── WineQT.csv
 ├── src/
-│   ├── utils.py
-│   ├── histogram_nb.py
-│   ├── gaussian_nb.py
-│   ├── multivariate_nb.py
-│   └── random_forest.py
+│   ├── utils.py              # Data loading, train/test split, F1 metrics
+│   ├── histogram_nb.py       # PMF-based Naive Bayes
+│   ├── gaussian_nb.py        # Gaussian PDF Naive Bayes
+│   ├── multivariate_nb.py    # Multivariate Normal Bayes
+│   └── random_forest.py      # sklearn reference model
 ├── docs/
-│   └── report.docx
+│   └── report.pdf
 └── README.md
 ```
 
-Methodology
------------
+---
 
-**ImplementationDistribution ModelKey FeaturesHistogram NB**Probability Mass Function (PMF)20-bin discretization with Laplace smoothing.**Gaussian NB**Probability Density Function (PDF)Independent Gaussian priors per feature.**Multivariate Bayes**Multivariate Gaussian PDFModels feature correlations via covariance matrices.**Random Forest**Ensemble Decision Trees200-tree baseline used for feature importance ranking.
+## Setup
 
-Benchmarking & Results
-----------------------
-
-The models were evaluated using **Macro F1 Score** to account for significant class imbalance (quality classes 5 and 6 dominate the 1,143-sample dataset).
-
-**ModelMacro F1Status**Histogram Naive Bayes0.2855SuccessGaussian Naive Bayes0.2700Baseline**Multivariate Bayes0.3566Top Custom Model**Random Forest (Sklearn)0.3957Reference
-
-### Critical Analysis
-
-*   **Independence Assumption:** The performance jump between Gaussian NB (0.2700) and Multivariate Bayes (0.3566) confirms that the feature independence assumption is invalid for this dataset. Covariance modeling is essential.
-    
-*   **Data Scarcity:** All models struggled with minority classes (quality scores 3, 4, and 8) due to extreme sample sparsity.
-    
-*   **Feature Importance:** Random Forest analysis identified **Alcohol Content**, **Sulphates**, and **Volatile Acidity** as the primary drivers of quality classification.
-    
-
-Getting Started
----------------
-
-### Dependencies
-
-Ensure you have a modern Python environment (3.10+) with the following:
+**Requirements:** Python 3.10+
 
 ```bash
 pip install numpy pandas scikit-learn
 ```
 
-### Execution
+---
 
-Run the models individually to view class-specific precision, recall, and F1 metrics:
+## Usage
+
+Run each model independently to see per-class precision, recall, and F1:
 
 ```bash
-# To run the from-scratch implementations:
 python src/histogram_nb.py
 python src/gaussian_nb.py
 python src/multivariate_nb.py
 
-# To run the baseline reference:
+# sklearn reference baseline
 python src/random_forest.py
 ```
 
-Dataset Information
--------------------
+---
 
-The analysis uses the [Wine Quality Dataset](https://www.kaggle.com/datasets/yasserh/wine-quality-dataset). It contains 11 physical-chemical attributes (density, pH, alcohol, etc.) and a target quality score ranging from 3 to 8.
+## Dataset
+
+[Wine Quality Dataset](https://www.kaggle.com/datasets/yasserh/wine-quality-dataset) — 1,143 samples of Vinho Verde wines with 11 physicochemical features (acidity, pH, alcohol, sulfates, etc.) and an expert quality score from 3 to 8.
+
+Top predictive features identified via Random Forest importance scores:
+
+| Feature | Importance |
+|---|---|
+| Alcohol Content | 0.1459 |
+| Sulphates | 0.1190 |
+| Volatile Acidity | 0.1050 |
+
+---
+
+## Why Not Just Use sklearn?
+
+Because understanding *why* a model works requires building it. The from-scratch implementations expose every design decision — bin boundaries, Laplace smoothing, covariance regularization, log-space computation for numerical stability — that sklearn abstracts away. The sklearn Random Forest is included purely as a performance ceiling reference.
+
+---
+
+## Course Context
+
+**Pattern Recognition** — Bursa Uludağ University, Computer Engineering  
+Advisor: Prof. Dr. Ahmet Emir Dirik
