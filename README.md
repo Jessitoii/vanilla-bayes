@@ -19,6 +19,8 @@ Built as a Pattern Recognition course project at **Bursa Uludağ University**, t
 | **Gaussian Naive Bayes** | PDF (continuous) | Independence + normality per feature |
 | **Multivariate Bayes** | Multivariate Gaussian | Covariance-aware, no independence |
 | **Random Forest** *(sklearn reference)* | Ensemble | 200 trees, bagging |
+| **Gaussian Mixture Model** | GMM Classifier | Mixture of Gaussians |
+| **KDE Naive Bayes** | KDE-based PDF | Non-parametric density estimation |
 
 All three custom models are implemented using only **NumPy** — no scikit-learn, no shortcuts.
 
@@ -33,7 +35,10 @@ Evaluated with **Macro F1** to handle severe class imbalance (classes 5 & 6 domi
 | Gaussian Naive Bayes | 0.2700 |
 | Histogram Naive Bayes | 0.2855 |
 | **Multivariate Bayes** | **0.3566** ← best custom |
+| **KDE Naive Bayes** | **0.3036** ← second best |
+| **Gaussian Mixture Model** | **0.3807** ← third best |
 | Random Forest (sklearn) | 0.3957 |
+
 
 **Key finding:** The jump from Gaussian NB (0.2700) to Multivariate Bayes (0.3566) — a **+32% improvement** — confirms that the independence assumption is invalid for this dataset. Feature correlations are real and modeling them matters.
 
@@ -51,8 +56,11 @@ vanilla-bayes/
 │   ├── gaussian_nb.py        # Gaussian PDF Naive Bayes
 │   ├── multivariate_nb.py    # Multivariate Normal Bayes
 │   └── random_forest.py      # sklearn reference model
+|   └── gmm_nb.py             # Gaussian Mixture Model
+|   └── kde_nb.py             # KDE-based Naive Bayes
 ├── docs/
-│   └── report.pdf
+│   └── Bayesian_Classification_Report_EN.pdf
+|   └── Bayesian_Classification_Report_TR.pdf
 └── README.md
 ```
 
@@ -76,6 +84,8 @@ Run each model independently to see per-class precision, recall, and F1:
 python src/histogram_nb.py
 python src/gaussian_nb.py
 python src/multivariate_nb.py
+python src/gmm_nb.py
+python src/kde_nb.py
 
 # sklearn reference baseline
 python src/random_forest.py

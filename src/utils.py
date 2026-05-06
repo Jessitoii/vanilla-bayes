@@ -79,3 +79,8 @@ def f1_per_class(y_true, y_pred):
         }
     macro_f1 = np.mean([v["f1"] for v in results.values()])
     return results, round(macro_f1, 4)
+
+def standardize(X_train, X_test):
+    mean = X_train.mean(axis=0)
+    std = X_train.std(axis=0) + 1e-9
+    return (X_train - mean) / std, (X_test - mean) / std
